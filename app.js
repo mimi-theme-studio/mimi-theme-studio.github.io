@@ -1,5 +1,5 @@
 (async function () {
-  const VERSION = '0.6.0'; // đổi cùng với CACHE trong sw.js
+  const VERSION = '0.6.1'; // đổi cùng với CACHE trong sw.js
   const R = window.MIMI_REGISTRY, S = window.MimiStore, clean = S.clean;
   const view = document.getElementById('view');
   const state = { themes: [], current: '', selected: [], frequent: [], status: {}, custom: [] };
