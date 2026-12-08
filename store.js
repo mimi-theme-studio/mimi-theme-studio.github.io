@@ -2,11 +2,12 @@
 window.MimiStore = (function () {
   let db = null;
   const open = () => new Promise(resolve => {
-    setTimeout(() => resolve(false), 4000); // trình duyệt chặn lưu trữ thì vẫn mở được app
+    let late = false;
+    setTimeout(() => { late = true; resolve(false); }, 4000); // trình duyệt chặn lưu trữ thì vẫn mở được app
     try {
       const r = indexedDB.open('mimi-theme-studio', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
-      r.onsuccess = () => { db = r.result; resolve(true); };
+      r.onsuccess = () => { if (late) return r.result.close(); db = r.result; resolve(true); };
       r.onerror = () => resolve(false);
     } catch (e) { resolve(false); }
   });

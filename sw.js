@@ -1,6 +1,6 @@
 /* Offline: cả bộ file được cache theo phiên bản. Bản mới chờ người dùng bấm "Cập nhật".
  * Đổi bất kỳ file nào thì phải tăng CACHE (và VERSION trong app.js). */
-const CACHE = 'mimi-studio-0.6.1';
+const CACHE = 'mimi-studio-0.6.2';
 const FILES = ['./', 'index.html', 'styles.css', 'registry.js', 'profile.js', 'store.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 self.addEventListener('message', e => { if (e.data === 'skip-waiting') self.skipWaiting(); });

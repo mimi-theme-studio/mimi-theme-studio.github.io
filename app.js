@@ -1,5 +1,5 @@
 (async function () {
-  const VERSION = '0.6.1'; // đổi cùng với CACHE trong sw.js
+  const VERSION = '0.6.2'; // đổi cùng với CACHE trong sw.js
   const R = window.MIMI_REGISTRY, S = window.MimiStore, clean = S.clean;
   const view = document.getElementById('view');
   const state = { themes: [], current: '', selected: [], frequent: [], status: {}, custom: [] };
@@ -24,10 +24,28 @@
     t.textContent = msg; t.style.display = 'block';
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 4000);
   }
-  let saveTimer;
-  const persist = () => S.set('state', state).catch(e => toast('Chưa lưu được: ' + (e && e.message || 'hết dung lượng?') + ' Hãy sao lưu ra file.'));
-  const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(persist, 250); };
+  /* Chỉ ghi khi (1) đã đọc xong dữ liệu cũ và (2) có thay đổi thật, để không bao giờ
+   * đè dữ liệu đã lưu bằng trạng thái trống hoặc cũ. */
+  let saveTimer, loaded = false, dirty = false;
+  const warnSave = e => toast('Chưa lưu được: ' + (e && e.message || 'hết dung lượng?') + ' Hãy sao lưu ra file.');
+  function persist() {
+    clearTimeout(saveTimer);
+    if (!dirty) return Promise.resolve();
+    if (!loaded) { warnSave(new Error('Chưa đọc được dữ liệu đã lưu, hãy tải lại trang.')); return Promise.resolve(); }
+    dirty = false;
+    return S.set('state', state).catch(e => { dirty = true; warnSave(e); });
+  }
+  /* Chỉnh liên tục (kéo thanh trượt) thì gộp lại; còn lại ghi ngay ở nhịp kế tiếp. */
+  let lastSave = 0;
+  function save() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    const busy = Date.now() - lastSave < 250;
+    lastSave = Date.now();
+    saveTimer = setTimeout(persist, busy ? 250 : 0);
+  }
   addEventListener('pagehide', persist);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
   const theme = () => state.themes.find(t => t.id === state.current) || state.themes[0];
   const apps = () => R.apps.concat(state.custom);
@@ -403,7 +421,11 @@
   function go(next) { if (!state.themes.length) return; tab = next; swap = null; render(); scrollTo(0, 0); }
   document.getElementById('tabs').addEventListener('click', e => { if (e.target.dataset.tab) go(e.target.dataset.tab); });
 
-  const stored = await S.open() ? await S.get('state').catch(() => null) : null;
+  let stored = null;
+  if (await S.open()) {
+    try { stored = await S.get('state'); loaded = true; } catch (e) { /* giữ loaded=false: không ghi đè */ }
+  }
+  if (!loaded) toast('Không đọc được dữ liệu đã lưu. Thay đổi lúc này sẽ không được ghi.');
   if (stored && stored.themes && stored.themes.length) {
     state.themes = stored.themes.map(clean.theme); state.current = stored.current;
     state.selected = clean.ids(stored.selected); state.frequent = clean.ids(stored.frequent);
