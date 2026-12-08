@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#f7f1ee">
+<meta name="apple-mobile-web-app-title" content="Mimi Studio">
+<title>Mimi Theme Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Mimi <em>Theme Studio</em></h1>
+  <p id="current"></p>
+</header>
+<main id="view" aria-live="polite"></main>
+<nav id="tabs">
+  <button data-tab="gallery">Thư viện</button>
+  <button data-tab="editor">Chỉnh sửa</button>
+  <button data-tab="apps">Ứng dụng</button>
+  <button data-tab="preview">Xem trước</button>
+  <button data-tab="apply">Áp dụng</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="registry.js"></script>
+<script src="profile.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
